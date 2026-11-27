@@ -890,12 +890,13 @@ onUnmounted(() => {
 
 .table {
 	position: relative;
-	min-height: 340px;
+	min-height: 360px;
 	border-radius: var(--MI-radius);
 	background: linear-gradient(145deg,
 		color-mix(in srgb, var(--MI_THEME-accent) 18%, var(--MI_THEME-panel)),
 		var(--MI_THEME-panel));
 	overflow: hidden;
+	container-type: inline-size;
 }
 
 .opponents {
@@ -907,14 +908,18 @@ onUnmounted(() => {
 .opponent {
 	position: absolute;
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 6px;
-	padding: 5px 10px 5px 5px;
-	border-radius: 999px;
+	gap: 2px;
+	padding: 6px 8px;
+	border-radius: 12px;
 	background: var(--MI_THEME-panel);
 	border: 1px solid var(--MI_THEME-divider);
 	white-space: nowrap;
-	font-size: 11px;
+	font-size: 10px;
+	line-height: 1.3;
+	text-align: center;
+	min-width: 68px;
 }
 
 .opponentActive {
@@ -924,7 +929,7 @@ onUnmounted(() => {
 
 .pos0 { left: 12px; top: 50%; transform: translateY(-50%); }
 .pos1 { left: 50%; top: 12px; transform: translateX(-50%); }
-.pos2 { right: 220px; top: 50%; transform: translateY(-50%); }
+.pos2 { right: 202px; top: 50%; transform: translateY(-50%); }
 
 .avatar, .avatarSelf {
 	display: grid;
@@ -959,7 +964,7 @@ onUnmounted(() => {
 
 .piles {
 	position: absolute;
-	left: 50%;
+	left: calc(50% - 95px);
 	top: 50%;
 	transform: translate(-50%, -50%);
 	display: flex;
@@ -1243,8 +1248,15 @@ onUnmounted(() => {
 	to { transform: translateY(105vh) rotate(720deg); opacity: 0.1; }
 }
 
+@container (max-width: 760px) {
+	.sideInfo { display: none; }
+	.piles { left: 50%; }
+	.pos2 { right: 12px; }
+}
+
 @media (max-width: 800px) {
 	.sideInfo { display: none; }
+	.piles { left: 50%; }
 	.pos2 { right: 10px; }
 	.handCard { margin-left: -26px; }
 }
