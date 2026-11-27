@@ -6670,7 +6670,7 @@ export interface Locale extends ILocale {
          */
         "howToPlay": string;
         /**
-         * 你（旅人）
+         * 你（魔王）
          */
         "you": string;
         /**
@@ -6722,7 +6722,7 @@ export interface Locale extends ILocale {
          */
         "scoreboard": string;
         /**
-         * 营地动态
+         * 历史记录
          */
         "gameLog": string;
         /**
