@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 						@click="humanDraw">
 						<span :class="$style.cardBack"><i>UNO</i></span>
 						<span :class="$style.cardBack"><i>UNO</i></span>
-						<span :class="$style.cardBack" :class="$style.cardBackTop"><i>UNO</i></span>
+						<span :class="[$style.cardBack, $style.cardBackTop]"><i>UNO</i></span>
 						<span :class="$style.pileCount">{{ drawPile.length }}</span>
 					</button>
 					<div :class="$style.discardPile">
@@ -84,7 +84,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 		</div>
-	</div>
 
 	<!-- 弹窗 -->
 	<div v-if="modal" :class="$style.overlay" role="dialog" aria-modal="true">
@@ -118,7 +117,6 @@ import { useRouter } from '@/router.js';
 import { i18n } from '@/i18n.js';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import MkButton from '@/components/MkButton.vue';
-import { i18n } from '@/i18n.js';
 import CardView from './uno.card.vue';
 import { CARD_COLORS, COLOR_KEYS, GLYPHS } from './uno.const.js';
 import type { Card, CardColor, CardValue, Player } from './uno.const.js';
@@ -181,8 +179,9 @@ const turnText = computed(() => {
 });
 
 function colorHex(c: CardColor): string { return CARD_COLORS[c]; }
+const unoText = i18n.ts._uno as unknown as Record<string, string>;
 function colorName(c: CardColor): string {
-	return i18n.ts._uno['color_' + c] as string;
+	return unoText['color_' + c] ?? c;
 }
 function describeCard(card: Card): string {
 	if (card.color === 'wild') {
@@ -422,19 +421,6 @@ function doPlay(player: Player, card: Card, fromAI: boolean): void {
 	applyAction(card);
 	afterPlay(player);
 }
-function chooseColor(c: CardColor): void {
-	modal.value = null;
-	currentColor.value = c;
-	const card = topCard.value;
-	if (card?.value === 'wild4') {
-		challengeAttackerName.value = players[turn.value].name;
-		challengeAttackerIdx.value = turn.value;
-		modal.value = 'challenge';
-		return;
-	}
-	if (card) applyAction(card);
-	afterPlay(players[turn.value]);
-}
 function applyAction(card: Card): void {
 	if (card.value === 'draw2' || card.value === 'wild4') {
 		pendingDraw.value += card.value === 'draw2' ? 2 : 4;
@@ -445,12 +431,6 @@ function applyAction(card: Card): void {
 		direction.value *= -1;
 		if (players.length === 2) skipNext.value = true;
 	}
-}
-function resolveChallenge(accept: boolean): void {
-	const attacker = players[challengeAttackerIdx.value] ?? players[0];
-	const defender = players[nextIndex(turn.value)];
-	modal.value = null;
-	settleChallenge(attacker, defender, accept);
 }
 function settleChallenge(attacker: Player, defender: Player, accept: boolean): void {
 	const attackerIdx = players.indexOf(attacker);
@@ -518,10 +498,19 @@ function advanceTo(index: number): void {
 	scheduleTurn();
 }
 function humanPlay(card: Card): void {
-	if (!myTurn.value || !isPlayable(card)) return;
-	doPlay(me.value, card, false);
+	if (!isPlayable(card)) return;
+	if (isHost) {
+		if (!myTurn.value) return;
+		doPlay(me.value, card, false);
+	} else {
+		sendAction({ type: 'play', cardId: card.id });
+	}
 }
 function humanDraw(): void {
+	if (!isHost) {
+		sendAction({ type: 'draw' });
+		return;
+	}
 	if (!myTurn.value) return;
 	if (pendingDraw.value > 0) {
 		const drawn = drawCards(me.value, pendingDraw.value);
@@ -541,11 +530,19 @@ function humanDraw(): void {
 	}
 }
 function humanPass(): void {
+	if (!isHost) {
+		sendAction({ type: 'pass' });
+		return;
+	}
 	if (!myTurn.value || !drewThisTurn.value) return;
 	addLog(i18n.ts._uno.passed);
 	advanceTo(advanceIndex(0));
 }
 function callUno(): void {
+	if (!isHost) {
+		sendAction({ type: 'uno' });
+		return;
+	}
 	if (pendingUno.value !== 0) return;
 	pendingUno.value = -1;
 	showUnoFx();
@@ -636,24 +633,7 @@ function sendAction(action: any) {
 	props.connection.send('action', { action });
 }
 
-// 访客点击牌：不本地执行，发请求
-function humanPlay(card: Card): void {
-	if (isHost) return;
-	if (!isPlayable(card)) return;
-	sendAction({ type: 'play', cardId: card.id });
-}
-function humanDraw(): void {
-	if (isHost) return;
-	sendAction({ type: 'draw' });
-}
-function humanPass(): void {
-	if (isHost) return;
-	sendAction({ type: 'pass' });
-}
-function callUno(): void {
-	if (isHost) return;
-	sendAction({ type: 'uno' });
-}
+// 访客操作统一走上面的 isHost 分支
 function chooseColor(c: CardColor): void {
 	if (isHost) {
 		// 沿用原有选色逻辑

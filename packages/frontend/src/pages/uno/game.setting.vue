@@ -54,8 +54,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import type * as Misskey from 'misskey-js';
 import MkButton from '@/components/MkButton.vue';
-import MkAvatar from '@/components/MkAvatar.vue';
-import MkUserName from '@/components/MkUserName.vue';
 import { i18n } from '@/i18n.js';
 import { $i } from '@/i.js';
 import { useRouter } from '@/router.js';

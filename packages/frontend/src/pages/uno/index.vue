@@ -25,6 +25,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 
+			<!-- 未登录：只展示登录入口，避免误以为可以直接开局 -->
+			<div v-else-if="!$i" class="_panel _gaps" :class="$style.centerPanel">
+				<b :class="$style.waitTitle">{{ i18n.ts._uno.title }}</b>
+				<div class="_buttonsCenter">
+					<MkButton primary gradate rounded @click="openSignin">{{ i18n.ts.login }}</MkButton>
+				</div>
+			</div>
+
 			<template v-else>
 				<!-- 模式入口 -->
 				<div class="_panel _gaps" :class="$style.menuPanel">
@@ -95,10 +103,7 @@ import { pleaseLogin } from '@/utility/please-login.js';
 import { Paginator } from '@/utility/paginator.js';
 import MkButton from '@/components/MkButton.vue';
 import MkFolder from '@/components/MkFolder.vue';
-import MkAvatar from '@/components/MkAvatar.vue';
-import MkUserName from '@/components/MkUserName.vue';
 import MkPagination from '@/components/MkPagination.vue';
-import MkEllipsis from '@/components/MkEllipsis.vue';
 
 type UnoGame = {
 	id: string;
@@ -141,7 +146,7 @@ if ($i) {
 function startGame(gameId: string) {
 	matchingAny.value = false;
 	matchingUser.value = null;
-	router.push(`/uno/g/${gameId}`);
+	router.push(`/uno/g/${gameId}` as Parameters<typeof router.push>[0]);
 }
 
 async function heartbeat() {
@@ -193,13 +198,13 @@ async function createRoom() {
 async function showJoinDialog() {
 	const isLoggedIn = await pleaseLogin();
 	if (!isLoggedIn) return;
-	const { canceled, result } = await os.dialog({
-		type: 'info',
+	const { canceled, result } = await os.inputText({
+		type: 'text',
 		title: i18n.ts._uno.joinRoom,
-		input: {
-			placeholder: i18n.ts._uno.roomCodePlaceholder,
-			maxLength: 6,
-		},
+		placeholder: i18n.ts._uno.roomCodePlaceholder,
+		default: '',
+		minLength: 6,
+		maxLength: 6,
 	});
 	if (canceled || !result) return;
 	try {
@@ -215,6 +220,14 @@ function showRules() {
 		i18n.ts._uno.rule1, i18n.ts._uno.rule2, i18n.ts._uno.rule3,
 		i18n.ts._uno.rule4, i18n.ts._uno.rule5, i18n.ts._uno.rule6, i18n.ts._uno.rule7,
 	].join('\n\n') });
+}
+
+async function openSignin() {
+	const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkSigninDialog.vue').then((x) => x.default), {
+		autoSet: true,
+	}, {
+		closed: () => dispose(),
+	});
 }
 
 useInterval(heartbeat, 5000, {
@@ -240,17 +253,17 @@ definePage(() => ({
 .logoPanel {
 	display: flex;
 	justify-content: center;
-	padding: 28px 16px;
+	padding: 20px 16px;
 }
 .logoWrap {
 	position: relative;
-	width: 260px;
+	width: min(260px, 100%);
 	height: 100px;
 	display: grid;
 	place-items: center;
 }
 .logoText {
-	font-size: 64px;
+	font-size: clamp(38px, 10vw, 64px);
 	font-weight: 900;
 	font-style: italic;
 	letter-spacing: -6px;
@@ -261,8 +274,8 @@ definePage(() => ({
 .logoTag {
 	position: absolute;
 	bottom: 4px;
-	right: 20px;
-	font-size: 11px;
+	right: 8px;
+	font-size: 10px;
 	font-weight: 700;
 	letter-spacing: 2px;
 	color: var(--MI_THEME-accent);

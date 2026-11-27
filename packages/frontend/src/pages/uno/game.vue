@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader>
 	<div v-if="game == null"><MkLoading/></div>
-	<GameSetting v-else-if="!game.isStarted" :game="game" :connection="connection"/>
-	<GameBoard v-else :game="game" :connection="connection"/>
+	<GameSetting v-else-if="!game.isStarted" :game="game" :connection="connection as any"/>
+	<GameBoard v-else :game="game" :connection="connection as any"/>
 </PageWithHeader>
 </template>
 

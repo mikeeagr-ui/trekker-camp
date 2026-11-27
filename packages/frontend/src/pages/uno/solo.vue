@@ -95,7 +95,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 						@click="humanDraw">
 						<span :class="$style.cardBack"><i>UNO</i></span>
 						<span :class="$style.cardBack"><i>UNO</i></span>
-						<span :class="$style.cardBack" :class="$style.cardBackTop"><i>UNO</i></span>
+						<span :class="[$style.cardBack, $style.cardBackTop]"><i>UNO</i></span>
 						<span :class="$style.pileCount">{{ drawPile.length }}</span>
 					</button>
 					<div :class="$style.discardPile">
@@ -212,7 +212,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <script setup lang="ts">
 import { computed, onUnmounted, reactive, ref } from 'vue';
-import PageWithHeader from '@/components/PageWithHeader.vue';
 import MkButton from '@/components/MkButton.vue';
 import MkSwitch from '@/components/MkSwitch.vue';
 import { i18n } from '@/i18n.js';
@@ -266,8 +265,9 @@ const turnText = computed(() => {
 });
 
 function colorHex(c: CardColor): string { return CARD_COLORS[c]; }
+const unoText = i18n.ts._uno as unknown as Record<string, string>;
 function colorName(c: CardColor): string {
-	return i18n.ts._uno['color_' + c] as string;
+	return unoText['color_' + c] ?? c;
 }
 function describeCard(card: Card): string {
 	if (card.color === 'wild') {
