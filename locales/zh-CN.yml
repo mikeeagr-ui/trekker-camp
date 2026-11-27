@@ -1748,7 +1748,6 @@ _uno:
   allGames: "所有对局"
   playing: "对局中"
   ended: "已结束"
-  waiting: "等待中"
   copyRoomCode: "复制房间号"
   roomCodeCopied: "房间号已复制"
   noSuchRoom: "房间不存在或已开始"

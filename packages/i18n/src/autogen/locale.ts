@@ -6958,10 +6958,6 @@ export interface Locale extends ILocale {
          */
         "ended": string;
         /**
-         * 等待中
-         */
-        "waiting": string;
-        /**
          * 复制房间号
          */
         "copyRoomCode": string;

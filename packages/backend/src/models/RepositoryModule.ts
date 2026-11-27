@@ -59,6 +59,7 @@ import {
 	miRepository,
 	MiRetentionAggregation,
 	MiReversiGame,
+	MiUnoGame,
 	MiRole,
 	MiRoleAssignment,
 	MiClientSession,
@@ -551,6 +552,12 @@ const $reversiGamesRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $unoGamesRepository: Provider = {
+	provide: DI.unoGamesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiUnoGame).extend(miRepository as MiRepository<MiUnoGame>),
+	inject: [DI.db],
+};
+
 @Module({
 	imports: [],
 	providers: [
@@ -631,6 +638,7 @@ const $reversiGamesRepository: Provider = {
 		$chatApprovalsRepository,
 		$bubbleGameRecordsRepository,
 		$reversiGamesRepository,
+		$unoGamesRepository,
 	],
 	exports: [
 		$usersRepository,
@@ -710,6 +718,7 @@ const $reversiGamesRepository: Provider = {
 		$chatApprovalsRepository,
 		$bubbleGameRecordsRepository,
 		$reversiGamesRepository,
+		$unoGamesRepository,
 	],
 })
 export class RepositoryModule {
