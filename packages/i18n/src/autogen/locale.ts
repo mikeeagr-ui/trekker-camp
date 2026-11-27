@@ -6624,6 +6624,268 @@ export interface Locale extends ILocale {
             "section3": string;
         };
     };
+    "_uno": {
+        /**
+         * UNO 卡牌
+         */
+        "title": string;
+        /**
+         * 游玩人数
+         */
+        "players": string;
+        /**
+         * 获胜分数
+         */
+        "targetScore": string;
+        /**
+         * {n} 人
+         */
+        "people": ParameterizedString<"n">;
+        /**
+         * {n} 分
+         */
+        "points": ParameterizedString<"n">;
+        /**
+         * 开始游戏
+         */
+        "start": string;
+        /**
+         * 游戏规则
+         */
+        "rules": string;
+        /**
+         * 返回
+         */
+        "back": string;
+        /**
+         * 返回菜单
+         */
+        "backMenu": string;
+        /**
+         * 音效
+         */
+        "soundOn": string;
+        /**
+         * 玩法说明
+         */
+        "howToPlay": string;
+        /**
+         * 你（旅人）
+         */
+        "you": string;
+        /**
+         * 抽一张牌
+         */
+        "draw": string;
+        /**
+         * 跳过
+         */
+        "pass": string;
+        /**
+         * 提示
+         */
+        "hint": string;
+        /**
+         * UNO!
+         */
+        "uno": string;
+        /**
+         * 轮到你出牌
+         */
+        "yourTurn": string;
+        /**
+         * 轮到 {name}
+         */
+        "opponentTurn": ParameterizedString<"name">;
+        /**
+         * {n} 张手牌
+         */
+        "cardsLeft": ParameterizedString<"n">;
+        /**
+         * 当前颜色 · {color}
+         */
+        "currentColor": ParameterizedString<"color">;
+        /**
+         * 等待开局
+         */
+        "waiting": string;
+        /**
+         * 待抽 {n} 张
+         */
+        "pendingDraw": ParameterizedString<"n">;
+        /**
+         * 第 {n} 局
+         */
+        "round": ParameterizedString<"n">;
+        /**
+         * 计分板
+         */
+        "scoreboard": string;
+        /**
+         * 营地动态
+         */
+        "gameLog": string;
+        /**
+         * 指定颜色
+         */
+        "pickColor": string;
+        /**
+         * 选择万能牌生效的颜色
+         */
+        "pickColorDesc": string;
+        /**
+         * 质疑 +4？
+         */
+        "challenge": string;
+        /**
+         * {name} 打出了 +4。若其当时有其他同色牌则质疑成功，否则你需抽 6 张。
+         */
+        "challengeDesc": ParameterizedString<"name">;
+        /**
+         * 质疑
+         */
+        "challengeYes": string;
+        /**
+         * 不质疑
+         */
+        "challengeNo": string;
+        /**
+         * 质疑成功，{name} 抽 4 张
+         */
+        "challengeSuccess": ParameterizedString<"name">;
+        /**
+         * 质疑失败，抽 6 张
+         */
+        "challengeFail": string;
+        /**
+         * 营地冠军！
+         */
+        "champion": string;
+        /**
+         * 本局结束
+         */
+        "roundOver": string;
+        /**
+         * {name} 清空手牌，获得 {n} 分
+         */
+        "winRound": ParameterizedString<"name" | "n">;
+        /**
+         * 下一局
+         */
+        "nextRound": string;
+        /**
+         * 再来一场
+         */
+        "playAgain": string;
+        /**
+         * 万能牌
+         */
+        "wild": string;
+        /**
+         * +4 万能牌
+         */
+        "wild4": string;
+        /**
+         * 牌堆已重新洗牌
+         */
+        "reshuffled": string;
+        /**
+         * 你只剩 1 张牌，请点击 UNO!
+         */
+        "callUnoHint": string;
+        /**
+         * {name} 喊出了 UNO!
+         */
+        "calledUno": ParameterizedString<"name">;
+        /**
+         * 你喊出了 UNO!
+         */
+        "calledUnoMe": string;
+        /**
+         * 忘记喊 UNO，罚抽 2 张
+         */
+        "forgotUno": string;
+        /**
+         * 没有可出的牌，回合结束
+         */
+        "noPlayable": string;
+        /**
+         * 你选择跳过
+         */
+        "passed": string;
+        /**
+         * 建议出：{card}
+         */
+        "hintCard": ParameterizedString<"card">;
+        /**
+         * 第 {n} 局开始，由 {name} 先手
+         */
+        "roundStart": ParameterizedString<"n" | "name">;
+        /**
+         * {name} 打出 {card}
+         */
+        "played": ParameterizedString<"name" | "card">;
+        /**
+         * {name} 抽了 {n} 张牌
+         */
+        "drew": ParameterizedString<"name" | "n">;
+        /**
+         * 罚抽累积至 {n} 张
+         */
+        "stacked": ParameterizedString<"n">;
+        /**
+         * 跳过 {name}
+         */
+        "skipped": ParameterizedString<"name">;
+        /**
+         * 赤焰
+         */
+        "color_red": string;
+        /**
+         * 暖阳
+         */
+        "color_yellow": string;
+        /**
+         * 苔绿
+         */
+        "color_green": string;
+        /**
+         * 夜蓝
+         */
+        "color_blue": string;
+        /**
+         * 万能
+         */
+        "color_wild": string;
+        /**
+         * 每人发 7 张牌，翻出一张数字牌开局。轮到你时出一张同色或同数字/符号的牌，或抽一张牌。
+         */
+        "rule1": string;
+        /**
+         * 跳过 ⊘ 让下家停一回合；反转 ⇄ 改变出牌方向；+2 让下家抽 2 张并跳过。
+         */
+        "rule2": string;
+        /**
+         * 罚抽可叠加：被罚时可继续出 +2 / +4 把罚抽传给下家，否则一次抽走全部。
+         */
+        "rule3": string;
+        /**
+         * 万能牌可接在任何牌后并指定颜色；+4 额外罚抽 4 张，且可被下家质疑。
+         */
+        "rule4": string;
+        /**
+         * 质疑 +4：若出牌者当时有其他同色牌，则出牌者抽 4 张、质疑者继续出牌；否则质疑者抽 6 张。
+         */
+        "rule5": string;
+        /**
+         * 出到只剩 1 张时点击 UNO! 按钮宣告；忘记宣告被发现需抽 2 张。
+         */
+        "rule6": string;
+        /**
+         * 一局结束时，胜者获得其余玩家手牌点数之和：数字按面值，功能牌 20 分，万能牌 50 分。先达目标分数者获胜。
+         */
+        "rule7": string;
+    };
     "_announcement": {
         /**
          * 仅限现有用户

@@ -601,6 +601,10 @@ export const ROUTE_DEF = [{
 	component: page(() => import('@/pages/games.vue')),
 	loginRequired: false,
 }, {
+	path: '/uno',
+	component: page(() => import('@/pages/uno.vue')),
+	loginRequired: false,
+}, {
 	path: '/bubble-game',
 	component: page(() => import('@/pages/drop-and-fusion.vue')),
 	loginRequired: true,
