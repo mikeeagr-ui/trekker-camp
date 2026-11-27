@@ -5,85 +5,108 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div :class="$style.game">
-			<div :class="$style.hud">
-				<span :class="$style.roundLabel">{{ i18n.tsx._uno.round({ n: round }) }}</span>
-				<span :class="$style.turnBanner">{{ turnText }}</span>
-				<span :class="$style.colorBadge" :style="{ color: currentColor ? colorHex(currentColor) : undefined }">
-					{{ currentColor ? i18n.tsx._uno.currentColor({ color: colorName(currentColor) }) : i18n.ts._uno.waiting }}
-				</span>
-				<span v-if="pendingDraw > 0" :class="$style.pendingBadge">
-					{{ i18n.tsx._uno.pendingDraw({ n: pendingDraw }) }}
-				</span>
-				<button class="_button" :class="$style.menuButton" type="button" @click="leaveGame">
-					<i class="ti ti-home"></i>
+	<div :class="$style.main">
+		<div :class="$style.hud">
+			<span :class="$style.roundLabel">{{ i18n.tsx._uno.round({ n: round }) }}</span>
+			<span :class="$style.turnBanner">{{ turnText }}</span>
+			<span :class="$style.colorBadge" :style="{ color: currentColor ? colorHex(currentColor) : undefined }">
+				{{ currentColor ? i18n.tsx._uno.currentColor({ color: colorName(currentColor) }) : i18n.ts._uno.waiting }}
+			</span>
+			<span v-if="pendingDraw > 0" :class="$style.pendingBadge">
+				{{ i18n.tsx._uno.pendingDraw({ n: pendingDraw }) }}
+			</span>
+			<button class="_button" :class="$style.menuButton" type="button" @click="leaveGame">
+				<i class="ti ti-home"></i>
+			</button>
+		</div>
+
+		<div :class="$style.table">
+			<div :class="$style.opponents">
+				<div v-for="(p, i) in opponents" :key="i"
+					:class="[$style.opponent, $style['pos' + i], turn === i + 1 && phase === 'playing' && $style.opponentActive]">
+					<span :class="$style.avatar">{{ p.avatar }}</span>
+					<span :class="$style.opponentName">{{ p.name }}</span>
+					<span :class="$style.cardCount">{{ i18n.tsx._uno.cardsLeft({ n: p.hand.length }) }}</span>
+					<span :class="$style.miniHand">
+						<i v-for="k in Math.min(p.hand.length, 7)" :key="k" :class="$style.miniCard"></i>
+					</span>
+				</div>
+			</div>
+
+			<div :class="$style.piles">
+				<button class="_button" type="button" :class="$style.drawPile"
+					:aria-label="i18n.ts._uno.draw" :disabled="!myTurn"
+					@click="humanDraw">
+					<span :class="$style.cardBack"><i>UNO</i></span>
+					<span :class="$style.cardBack"><i>UNO</i></span>
+					<span :class="[$style.cardBack, $style.cardBackTop]"><i>UNO</i></span>
+					<span :class="$style.pileCount">{{ drawPile.length }}</span>
 				</button>
-			</div>
-
-			<div :class="$style.table">
-				<div :class="$style.opponents">
-					<div v-for="(p, i) in opponents" :key="i"
-						:class="[$style.opponent, $style['pos' + i], turn === i + 1 && phase === 'playing' && $style.opponentActive]">
-						<span :class="$style.avatar">{{ p.avatar }}</span>
-						<span :class="$style.opponentName">{{ p.name }}</span>
-						<span :class="$style.cardCount">{{ i18n.tsx._uno.cardsLeft({ n: p.hand.length }) }}</span>
-						<span :class="$style.miniHand">
-							<i v-for="k in Math.min(p.hand.length, 7)" :key="k" :class="$style.miniCard"></i>
-						</span>
-					</div>
-				</div>
-
-				<div :class="$style.piles">
-					<button class="_button" type="button" :class="$style.drawPile"
-						:aria-label="i18n.ts._uno.draw" :disabled="!myTurn"
-						@click="humanDraw">
-						<span :class="$style.cardBack"><i>UNO</i></span>
-						<span :class="$style.cardBack"><i>UNO</i></span>
-						<span :class="[$style.cardBack, $style.cardBackTop]"><i>UNO</i></span>
-						<span :class="$style.pileCount">{{ drawPile.length }}</span>
-					</button>
-					<div :class="$style.discardPile">
-						<CardView v-if="topCard" :card="topCard" :class="$style.tableCard" />
-					</div>
-				</div>
-
-				<div :class="$style.sideInfo">
-					<div class="_panel" :class="$style.scorePanel">
-						<b>{{ i18n.ts._uno.scoreboard }}</b>
-						<div v-for="(p, i) in players" :key="i" :class="$style.scoreRow">
-							<i :class="$style.colorDot" :style="{ background: i === 0 ? colorHex('wild') : colorHex(COLOR_KEYS[i - 1]) }"></i>
-							<span>{{ i === 0 ? i18n.ts._uno.you : p.name }}</span>
-							<b>{{ scores[i] }}</b>
-						</div>
-					</div>
-					<div class="_panel" :class="$style.logPanel">
-						<b>{{ i18n.ts._uno.gameLog }}</b>
-						<ul :class="$style.logList">
-							<li v-for="(l, i) in log" :key="i" :class="l.kind && $style['log' + l.kind]">{{ l.text }}</li>
-						</ul>
-					</div>
-				</div>
-			</div>
-
-			<div :class="$style.playerBar">
-				<div :class="$style.selfInfo">
-					<span :class="$style.avatarSelf">旅</span>
-					<span>{{ i18n.ts._uno.you }}<br><small>{{ i18n.tsx._uno.cardsLeft({ n: me.hand.length }) }}</small></span>
-				</div>
-				<div :class="$style.hand">
-					<button v-for="card in me.hand" :key="card.id" class="_button" type="button"
-						:class="[$style.handCard, myTurn && isPlayable(card) && $style.playable]"
-						:disabled="!myTurn || !isPlayable(card)"
-						@click="humanPlay(card)">
-						<CardView :card="card" />
-					</button>
-				</div>
-				<div :class="$style.controls">
-					<MkButton rounded :disabled="!myTurn" @click="hint">{{ i18n.ts._uno.hint }}</MkButton>
-					<MkButton primary rounded :class="$style.unoButton" @click="callUno">{{ i18n.ts._uno.uno }}</MkButton>
-					<MkButton rounded :disabled="!myTurn || !drewThisTurn" @click="humanPass">{{ i18n.ts._uno.pass }}</MkButton>
+				<div :class="$style.discardPile">
+					<CardView v-if="topCard" :card="topCard" :class="$style.tableCard" />
 				</div>
 			</div>
 		</div>
+
+		<div :class="$style.hintSlot">
+			<Transition
+				:enterActiveClass="$style.hintEnterActive"
+				:enterFromClass="$style.hintEnterFrom"
+				:enterToClass="$style.hintEnterTo"
+				:leaveActiveClass="$style.hintLeaveActive"
+				:leaveFromClass="$style.hintLeaveFrom"
+				:leaveToClass="$style.hintLeaveTo"
+			>
+				<span v-if="hintText" :key="hintText" :class="$style.hintBar">{{ hintText }}</span>
+			</Transition>
+		</div>
+
+		<div :class="$style.playerBar">
+			<div :class="$style.selfInfo">
+				<span :class="$style.avatarSelf">魔</span>
+				<span>{{ i18n.ts._uno.you }}<br><small>{{ i18n.tsx._uno.cardsLeft({ n: me.hand.length }) }}</small></span>
+			</div>
+			<div :class="$style.hand">
+				<button v-for="card in me.hand" :key="card.id" class="_button" type="button"
+					:class="[$style.handCard, myTurn && isPlayable(card) && $style.playable]"
+					:disabled="!myTurn || !isPlayable(card)"
+					@click="humanPlay(card)">
+					<CardView :card="card" />
+				</button>
+			</div>
+			<div :class="$style.controls">
+				<MkButton rounded :disabled="!myTurn" @click="hint">{{ i18n.ts._uno.hint }}</MkButton>
+				<MkButton primary rounded :class="$style.unoButton" @click="callUno">{{ i18n.ts._uno.uno }}</MkButton>
+				<MkButton rounded :disabled="!myTurn || !drewThisTurn" @click="humanPass">{{ i18n.ts._uno.pass }}</MkButton>
+			</div>
+		</div>
+	</div>
+
+	<aside :class="$style.side">
+		<div :class="$style.sideCard">
+			<button class="_button" :class="$style.sideHead" type="button" :aria-expanded="scoreOpen" @click="scoreOpen = !scoreOpen">
+				<span>{{ i18n.ts._uno.scoreboard }}</span>
+				<i class="ti" :class="scoreOpen ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+			</button>
+			<div v-show="scoreOpen" :class="$style.scoreBody">
+				<div v-for="(p, i) in players" :key="i" :class="$style.scoreRow">
+					<i :class="$style.colorDot" :style="{ background: i === 0 ? colorHex('wild') : colorHex(COLOR_KEYS[i - 1]) }"></i>
+					<span>{{ i === 0 ? i18n.ts._uno.you : p.name }}</span>
+					<b>{{ scores[i] }}</b>
+				</div>
+			</div>
+		</div>
+		<div :class="$style.sideCard">
+			<button class="_button" :class="$style.sideHead" type="button" :aria-expanded="logOpen" @click="logOpen = !logOpen">
+				<span>{{ i18n.ts._uno.gameLog }}</span>
+				<i class="ti" :class="logOpen ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+			</button>
+			<ul v-show="logOpen" :class="$style.logList">
+				<li v-for="(l, i) in log" :key="i" :class="l.kind && $style['log' + l.kind]">{{ l.text }}</li>
+			</ul>
+		</div>
+	</aside>
+</div>
 
 	<!-- 弹窗 -->
 	<div v-if="modal" :class="$style.overlay" role="dialog" aria-modal="true">
@@ -142,6 +165,9 @@ const modal = ref<'rules' | 'color' | 'challenge' | 'result' | null>(null);
 const playerCount = ref(2);
 const target = ref(500);
 const sound = ref(false);
+const hintText = ref('');
+const scoreOpen = ref(true);
+const logOpen = ref(true);
 const round = ref(1);
 const scores = reactive<number[]>([]);
 const players = reactive<Player[]>([]);
@@ -493,6 +519,7 @@ function afterPlay(player: Player): void {
 	advanceTo(next);
 }
 function advanceTo(index: number): void {
+	hintText.value = '';
 	turn.value = index;
 	drewThisTurn.value = false;
 	scheduleTurn();
@@ -552,7 +579,7 @@ function callUno(): void {
 function hint(): void {
 	const playable = playableCards(me.value.hand);
 	if (!myTurn.value || playable.length === 0) return;
-	addLog(i18n.tsx._uno.hintCard({ card: describeCard(playable[0]) }));
+	hintText.value = i18n.tsx._uno.hintCard({ card: describeCard(playable[0]) });
 }
 function endRound(winner: Player): void {
 	phase.value = 'result';
@@ -845,9 +872,46 @@ onUnmounted(() => {
 }
 
 .game {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 208px;
+	gap: 14px;
+	align-items: start;
+	align-content: center;
+	min-height: calc(100svh - 150px);
+}
+
+.main {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
+	min-width: 0;
+}
+
+.side {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.sideCard {
+	border-radius: var(--MI-radius);
+	overflow: hidden;
+	background: var(--MI_THEME-panel);
+}
+
+.sideHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 9px 12px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.2;
+	background: var(--MI_THEME-folderHeaderBg);
+
+	i { opacity: 0.6; }
 }
 
 .hud {
@@ -890,7 +954,7 @@ onUnmounted(() => {
 
 .table {
 	position: relative;
-	min-height: 360px;
+	min-height: clamp(300px, 44svh, 460px);
 	border-radius: var(--MI-radius);
 	background: linear-gradient(145deg,
 		color-mix(in srgb, var(--MI_THEME-accent) 18%, var(--MI_THEME-panel)),
@@ -929,7 +993,7 @@ onUnmounted(() => {
 
 .pos0 { left: 12px; top: 50%; transform: translateY(-50%); }
 .pos1 { left: 50%; top: 12px; transform: translateX(-50%); }
-.pos2 { right: 202px; top: 50%; transform: translateY(-50%); }
+.pos2 { right: 12px; top: 50%; transform: translateY(-50%); }
 
 .avatar, .avatarSelf {
 	display: grid;
@@ -964,7 +1028,7 @@ onUnmounted(() => {
 
 .piles {
 	position: absolute;
-	left: calc(50% - 95px);
+	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
 	display: flex;
@@ -974,8 +1038,8 @@ onUnmounted(() => {
 
 .drawPile {
 	position: relative;
-	width: 78px;
-	height: 116px;
+	width: 92px;
+	height: 136px;
 
 	&:disabled { cursor: default; opacity: 0.55; }
 }
@@ -1019,23 +1083,58 @@ onUnmounted(() => {
 	font-weight: 700;
 }
 
-.discardPile { width: 78px; height: 116px; }
-.tableCard { transform: rotate(3deg); }
+.discardPile { width: 92px; height: 136px; }
+.tableCard { zoom: 1.35; transform: rotate(3deg); }
 
-.sideInfo {
-	position: absolute;
-	right: 12px;
-	top: 12px;
-	bottom: 12px;
-	width: 190px;
+.hintSlot {
 	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	font-size: 11px;
+	align-items: center;
+	justify-content: center;
+	height: 22px;
+	overflow: hidden;
 }
 
-.scorePanel, .logPanel {
-	padding: 8px 10px;
+.hintBar {
+	padding: 2px 12px;
+	border-radius: 999px;
+	background: var(--MI_THEME-accentedBg);
+	color: var(--MI_THEME-accent);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.hintEnterActive {
+	transition: opacity 0.18s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hintEnterFrom {
+	opacity: 0;
+	transform: translateY(10px) scale(0.8);
+}
+
+.hintEnterTo {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+}
+
+.hintLeaveActive {
+	transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.hintLeaveFrom {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.hintLeaveTo {
+	opacity: 0;
+	transform: translateY(-4px) scale(0.92);
+}
+
+.scoreBody {
+	padding: 4px 12px 10px;
 }
 
 .scoreRow {
@@ -1054,18 +1153,17 @@ onUnmounted(() => {
 	border-radius: 50%;
 }
 
-.logPanel { flex: 1; min-height: 0; overflow: hidden; }
-
 .logList {
 	list-style: none;
-	margin: 6px 0 0;
-	padding: 0;
-	max-height: 150px;
+	margin: 0;
+	padding: 8px 12px 12px;
+	max-height: 260px;
 	overflow-y: auto;
-	line-height: 1.5;
-	opacity: 0.8;
+	line-height: 1.55;
+	font-size: 11px;
+	opacity: 0.85;
 
-	li { margin-bottom: 4px; }
+	li { margin-bottom: 5px; }
 }
 
 .loghot { color: var(--MI_THEME-accent); opacity: 1; }
@@ -1093,11 +1191,11 @@ onUnmounted(() => {
 .hand {
 	flex: 1;
 	display: flex;
-	justify-content: center;
+	justify-content: safe center;
 	align-items: flex-end;
 	min-width: 0;
 	overflow-x: auto;
-	padding-bottom: 4px;
+	padding: 0 8px 4px;
 }
 
 .handCard {
@@ -1248,16 +1346,12 @@ onUnmounted(() => {
 	to { transform: translateY(105vh) rotate(720deg); opacity: 0.1; }
 }
 
-@container (max-width: 760px) {
-	.sideInfo { display: none; }
-	.piles { left: 50%; }
-	.pos2 { right: 12px; }
-}
+@media (max-width: 900px) {
+	.game {
+		grid-template-columns: 1fr;
+		min-height: 0;
+	}
 
-@media (max-width: 800px) {
-	.sideInfo { display: none; }
-	.piles { left: 50%; }
-	.pos2 { right: 10px; }
 	.handCard { margin-left: -26px; }
 }
 
