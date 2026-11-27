@@ -105,7 +105,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</div>
 				</div>
 
-				<div :class="$style.hintBar">{{ hintText }}</div>
+				<div :class="$style.hintSlot">
+					<Transition
+						:enterActiveClass="$style.hintEnterActive"
+						:enterFromClass="$style.hintEnterFrom"
+						:enterToClass="$style.hintEnterTo"
+						:leaveActiveClass="$style.hintLeaveActive"
+						:leaveFromClass="$style.hintLeaveFrom"
+						:leaveToClass="$style.hintLeaveTo"
+					>
+						<span v-if="hintText" :key="hintText" :class="$style.hintBar">{{ hintText }}</span>
+					</Transition>
+				</div>
 
 				<div :class="$style.playerBar">
 					<div :class="$style.selfInfo">
@@ -129,22 +140,28 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</div>
 
 			<aside :class="$style.side">
-				<MkFolder :defaultOpen="true" :class="$style.sidePanel">
-					<template #label>{{ i18n.ts._uno.scoreboard }}</template>
-					<div :class="$style.scoreBody">
+				<div :class="$style.sideCard">
+					<button class="_button" :class="$style.sideHead" type="button" :aria-expanded="scoreOpen" @click="scoreOpen = !scoreOpen">
+						<span>{{ i18n.ts._uno.scoreboard }}</span>
+						<i class="ti" :class="scoreOpen ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+					</button>
+					<div v-show="scoreOpen" :class="$style.scoreBody">
 						<div v-for="(p, i) in players" :key="i" :class="$style.scoreRow">
 							<i :class="$style.colorDot" :style="{ background: i === 0 ? colorHex('wild') : colorHex(COLOR_KEYS[i - 1]) }"></i>
 							<span>{{ i === 0 ? i18n.ts._uno.you : p.name }}</span>
 							<b>{{ scores[i] }}</b>
 						</div>
 					</div>
-				</MkFolder>
-				<MkFolder :defaultOpen="true" :class="$style.sidePanel">
-					<template #label>{{ i18n.ts._uno.gameLog }}</template>
-					<ul :class="$style.logList">
+				</div>
+				<div :class="$style.sideCard">
+					<button class="_button" :class="$style.sideHead" type="button" :aria-expanded="logOpen" @click="logOpen = !logOpen">
+						<span>{{ i18n.ts._uno.gameLog }}</span>
+						<i class="ti" :class="logOpen ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+					</button>
+					<ul v-show="logOpen" :class="$style.logList">
 						<li v-for="(l, i) in log" :key="i" :class="l.kind && $style['log' + l.kind]">{{ l.text }}</li>
 					</ul>
-				</MkFolder>
+				</div>
 			</aside>
 		</div>
 	</div>
@@ -220,7 +237,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, onUnmounted, reactive, ref } from 'vue';
 import MkButton from '@/components/MkButton.vue';
 import MkSwitch from '@/components/MkSwitch.vue';
-import MkFolder from '@/components/MkFolder.vue';
 import { i18n } from '@/i18n.js';
 import { definePage } from '@/page.js';
 import CardView from './uno.card.vue';
@@ -236,6 +252,8 @@ const playerCount = ref(4);
 const target = ref(500);
 const sound = ref(false);
 const hintText = ref('');
+const scoreOpen = ref(true);
+const logOpen = ref(true);
 const round = ref(1);
 const scores = reactive<number[]>([]);
 const players = reactive<Player[]>([]);
@@ -817,7 +835,7 @@ definePage(() => ({
 	gap: 14px;
 	align-items: start;
 	align-content: center;
-	min-height: calc(100svh - 140px);
+	min-height: calc(100svh - 150px);
 }
 
 .main {
@@ -834,10 +852,24 @@ definePage(() => ({
 	min-width: 0;
 }
 
-.sidePanel {
+.sideCard {
 	border-radius: var(--MI-radius);
 	overflow: hidden;
 	background: var(--MI_THEME-panel);
+}
+
+.sideHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 9px 12px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.2;
+	background: var(--MI_THEME-folderHeaderBg);
+
+	i { opacity: 0.6; }
 }
 
 .hud {
@@ -880,7 +912,7 @@ definePage(() => ({
 
 .table {
 	position: relative;
-	min-height: 460px;
+	min-height: clamp(300px, 44svh, 460px);
 	border-radius: var(--MI-radius);
 	background: linear-gradient(145deg,
 		color-mix(in srgb, var(--MI_THEME-accent) 18%, var(--MI_THEME-panel)),
@@ -1011,12 +1043,51 @@ definePage(() => ({
 .discardPile { width: 92px; height: 136px; }
 .tableCard { zoom: 1.35; transform: rotate(3deg); }
 
+.hintSlot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 22px;
+	overflow: hidden;
+}
+
 .hintBar {
-	min-height: 20px;
+	padding: 2px 12px;
+	border-radius: 999px;
+	background: var(--MI_THEME-accentedBg);
+	color: var(--MI_THEME-accent);
 	font-size: 12px;
+	font-weight: 700;
 	line-height: 1.4;
-	text-align: center;
-	color: var(--MI_THEME-fgTransparentWeak);
+	white-space: nowrap;
+}
+
+.hintEnterActive {
+	transition: opacity 0.18s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hintEnterFrom {
+	opacity: 0;
+	transform: translateY(10px) scale(0.8);
+}
+
+.hintEnterTo {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+}
+
+.hintLeaveActive {
+	transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.hintLeaveFrom {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.hintLeaveTo {
+	opacity: 0;
+	transform: translateY(-4px) scale(0.92);
 }
 
 .scoreBody {
@@ -1059,7 +1130,7 @@ definePage(() => ({
 	display: flex;
 	align-items: flex-end;
 	gap: 12px;
-	min-height: 150px;
+	min-height: 140px;
 }
 
 .selfInfo {
