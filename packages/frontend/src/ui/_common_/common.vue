@@ -91,8 +91,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <div v-if="pendingApiRequestsCount > 0" id="wait"></div>
 
-<div v-if="dev" id="devTicker"><span style="animation: dev-ticker-blink 2s infinite;">DEV BUILD</span></div>
-
 <div v-if="$i && $i.isBot" id="botWarn"><span style="animation: dev-ticker-blink 2s infinite;">{{ i18n.ts.loggedInAsBot }}</span></div>
 
 <div v-if="isSafeMode" id="safemodeWarn">
@@ -125,7 +123,6 @@ const XWidgets = defineAsyncComponent(() => import('./widgets.vue'));
 const drawerMenuShowing = defineModel<boolean>('drawerMenuShowing');
 const widgetsShowing = defineModel<boolean>('widgetsShowing');
 
-const dev = _DEV_;
 const customChrome = hasDesktopWindowChrome();
 
 const notifications = ref<Misskey.entities.Notification[]>([]);

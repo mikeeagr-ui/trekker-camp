@@ -220,8 +220,8 @@ import CardView from './uno.card.vue';
 import { CARD_COLORS, COLOR_KEYS, GLYPHS } from './uno.const.js';
 import type { Card, CardColor, CardValue, Player } from './uno.const.js';
 
-const AI_NAMES = ['星澜', '阿岚', '小满', '柒'];
-const AI_AVATARS = ['星', '岚', '满', '柒'];
+const AI_NAMES = ['尘沙', '鸢尾', '琥珀'];
+const AI_AVATARS = ['尘', '鸢', '琥'];
 
 const phase = ref<'menu' | 'playing' | 'colorPick' | 'result'>('menu');
 const modal = ref<'rules' | 'color' | 'challenge' | 'result' | null>(null);

@@ -134,8 +134,8 @@ const opponentSeat = isHost ? 1 : 0;
 const opponentName = isHost ? (props.game.guest?.name ?? '对手') : (props.game.host?.name ?? '对手');
 const opponentAvatar = isHost ? '岚' : '星';
 
-const AI_NAMES = ['星澜', '阿岚', '小满', '柒'];
-const AI_AVATARS = ['星', '岚', '满', '柒'];
+const AI_NAMES = ['尘沙', '鸢尾', '琥珀'];
+const AI_AVATARS = ['尘', '鸢', '琥'];
 
 const phase = ref<'menu' | 'playing' | 'colorPick' | 'result'>('menu');
 const modal = ref<'rules' | 'color' | 'challenge' | 'result' | null>(null);
