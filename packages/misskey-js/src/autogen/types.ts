@@ -5614,6 +5614,65 @@ export type components = {
             logs: number[][];
             map: string[];
         };
+        UnoGameLite: {
+            /** Format: id */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            isStarted: boolean;
+            isEnded: boolean;
+            /** Format: id */
+            hostId: string;
+            /** Format: id */
+            guestId: string | null;
+            host: components['schemas']['UserLite'];
+            guest: components['schemas']['UserLite'] | null;
+            hostReady: boolean;
+            guestReady: boolean;
+            /** Format: id */
+            winnerId: string | null;
+            winner: components['schemas']['UserLite'] | null;
+            /** Format: id */
+            surrenderedUserId: string | null;
+            source: string;
+            targetScore: number;
+            roomCode: string | null;
+        };
+        UnoGameDetailed: {
+            /** Format: id */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            isStarted: boolean;
+            isEnded: boolean;
+            /** Format: id */
+            hostId: string;
+            /** Format: id */
+            guestId: string | null;
+            host: components['schemas']['UserLite'];
+            guest: components['schemas']['UserLite'] | null;
+            hostReady: boolean;
+            guestReady: boolean;
+            /** Format: id */
+            winnerId: string | null;
+            winner: components['schemas']['UserLite'] | null;
+            /** Format: id */
+            surrenderedUserId: string | null;
+            source: string;
+            targetScore: number;
+            roomCode: string | null;
+            state: Record<string, never> | null;
+            logs: Record<string, never>[];
+        };
+
         MetaLite: {
             maintainerName: string | null;
             maintainerEmail: string | null;

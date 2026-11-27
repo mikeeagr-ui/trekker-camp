@@ -6885,6 +6885,134 @@ export interface Locale extends ILocale {
          * 一局结束时，胜者获得其余玩家手牌点数之和：数字按面值，功能牌 20 分，万能牌 50 分。先达目标分数者获胜。
          */
         "rule7": string;
+        /**
+         * 自由匹配
+         */
+        "freeMatch": string;
+        /**
+         * 邀请好友
+         */
+        "inviteMatch": string;
+        /**
+         * 创建房间
+         */
+        "createRoom": string;
+        /**
+         * 加入房间
+         */
+        "joinRoom": string;
+        /**
+         * 房间号
+         */
+        "roomCode": string;
+        /**
+         * 输入 6 位房间号
+         */
+        "roomCodePlaceholder": string;
+        /**
+         * 单机练习
+         */
+        "soloMode": string;
+        /**
+         * 正在寻找对手…
+         */
+        "lookingForPlayer": string;
+        /**
+         * 等待 {name} 加入…
+         */
+        "waitingFor": ParameterizedString<"name">;
+        /**
+         * 等待双方准备…
+         */
+        "waitingForReady": string;
+        /**
+         * 准备就绪
+         */
+        "ready": string;
+        /**
+         * 取消准备
+         */
+        "cancelReady": string;
+        /**
+         * 取消匹配
+         */
+        "cancelMatching": string;
+        /**
+         * 收到的邀请
+         */
+        "invitations": string;
+        /**
+         * 我的对局
+         */
+        "myGames": string;
+        /**
+         * 所有对局
+         */
+        "allGames": string;
+        /**
+         * 对局中
+         */
+        "playing": string;
+        /**
+         * 已结束
+         */
+        "ended": string;
+        /**
+         * 等待中
+         */
+        "waiting": string;
+        /**
+         * 复制房间号
+         */
+        "copyRoomCode": string;
+        /**
+         * 房间号已复制
+         */
+        "roomCodeCopied": string;
+        /**
+         * 房间不存在或已开始
+         */
+        "noSuchRoom": string;
+        /**
+         * 房间已满
+         */
+        "roomFull": string;
+        /**
+         * 匹配已取消
+         */
+        "matchCanceled": string;
+        /**
+         * 对手已离开
+         */
+        "opponentLeft": string;
+        /**
+         * 你赢了！
+         */
+        "youWon": string;
+        /**
+         * 你输了
+         */
+        "youLost": string;
+        /**
+         * 开局时分享到时间线
+         */
+        "shareToTl": string;
+        /**
+         * 旅人营地 UNO 开局了！#旅人营地UNO
+         */
+        "iStartedAGame": string;
+        /**
+         * 对手操作：{action}
+         */
+        "opponentAction": ParameterizedString<"action">;
+        /**
+         * 轮到你了
+         */
+        "yourTurnOnline": string;
+        /**
+         * 等待对手出牌…
+         */
+        "opponentTurnOnline": string;
     };
     "_announcement": {
         /**

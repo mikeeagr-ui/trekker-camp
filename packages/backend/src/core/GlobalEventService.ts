@@ -211,6 +211,40 @@ export interface ReversiGameEventTypes {
 		userId: MiUser['id'];
 	};
 }
+
+export interface UnoEventTypes {
+	matched: {
+		game: Packed<'UnoGameDetailed'>;
+	};
+	invited: {
+		user: Packed<'User'>;
+	};
+}
+
+export interface UnoGameEventTypes {
+	changeReadyStates: {
+		host: boolean;
+		guest: boolean;
+	};
+	started: {
+		game: Packed<'UnoGameDetailed'>;
+	};
+	state: {
+		state: any;
+		log?: any;
+	};
+	actionRequest: {
+		userId: MiUser['id'];
+		action: any;
+	};
+	ended: {
+		winnerId: MiUser['id'] | null;
+		game: Packed<'UnoGameDetailed'>;
+	};
+	canceled: {
+		userId: MiUser['id'];
+	};
+}
 //#endregion
 
 // 辞書(interface or type)から{ type, body }ユニオンを定義
@@ -451,5 +485,15 @@ export class GlobalEventService {
 	@bindThis
 	public publishReversiGameStream<K extends keyof ReversiGameEventTypes>(gameId: MiReversiGame['id'], type: K, value?: ReversiGameEventTypes[K]): void {
 		this.publish(`reversiGameStream:${gameId}`, type, typeof value === 'undefined' ? null : value);
+	}
+
+	@bindThis
+	public publishUnoStream<K extends keyof UnoEventTypes>(userId: MiUser['id'], type: K, value?: UnoEventTypes[K]): void {
+		this.publish(`unoStream:${userId}`, type, typeof value === 'undefined' ? null : value);
+	}
+
+	@bindThis
+	public publishUnoGameStream<K extends keyof UnoGameEventTypes>(gameId: string, type: K, value?: UnoGameEventTypes[K]): void {
+		this.publish(`unoGameStream:${gameId}`, type, typeof value === 'undefined' ? null : value);
 	}
 }

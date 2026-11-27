@@ -602,7 +602,15 @@ export const ROUTE_DEF = [{
 	loginRequired: false,
 }, {
 	path: '/uno',
-	component: page(() => import('@/pages/uno.vue')),
+	component: page(() => import('@/pages/uno/index.vue')),
+	loginRequired: false,
+}, {
+	path: '/uno/solo',
+	component: page(() => import('@/pages/uno/solo.vue')),
+	loginRequired: false,
+}, {
+	path: '/uno/g/:gameId',
+	component: page(() => import('@/pages/uno/game.vue')),
 	loginRequired: false,
 }, {
 	path: '/bubble-game',

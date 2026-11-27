@@ -22,6 +22,7 @@ import {
 	ServerStats,
 	ServerStatsLog,
 	ReversiGameDetailed,
+	UnoGameDetailed,
 } from './entities.js';
 import {
 	ReversiUpdateKey,
@@ -252,6 +253,35 @@ export type Channels = {
 			claimTimeIsUp: null | Record<string, never>;
 		}
 	};
+	uno: {
+		params: null;
+		events: {
+			matched: (payload: { game: UnoGameDetailed }) => void;
+			invited: (payload: { user: User }) => void;
+		};
+		receives: null;
+	};
+	unoGame: {
+		params: {
+			gameId: string;
+		};
+		events: {
+			changeReadyStates: (payload: { host: boolean; guest: boolean; }) => void;
+			started: (payload: { game: UnoGameDetailed; }) => void;
+			state: (payload: { state: any; log?: any; }) => void;
+			actionRequest: (payload: { userId: User['id']; action: any; }) => void;
+			ended: (payload: { winnerId: User['id'] | null; game: UnoGameDetailed; }) => void;
+			canceled: (payload: { userId: User['id']; }) => void;
+		};
+		receives: {
+			ready: boolean;
+			state: { state: any; log?: any; };
+			action: { action: any; };
+			end: { winnerId?: string; surrendered?: boolean; };
+			cancel: null | Record<string, never>;
+		}
+	};
+
 	chatUser: {
 		params: {
 			otherId: string;
